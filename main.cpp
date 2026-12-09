@@ -4,14 +4,14 @@
 #include<string>
 
 using namespace std;
-
+int currentline;
 int j =0;
 const int Screen_width = 1200;
 const int Screen_height = 800;
 vector<float>targetX;
 vector<float>Xcoord;
 const float speed = 200.0f;
-const float x_offset = 350.0f;
+const float x_offset = 425.0f;
 
 struct GraphConfig{
     int base_Y = 750;
@@ -21,14 +21,24 @@ struct GraphConfig{
     Color barcolor = BLUE; // This isn't a data type in c++ but in raylib this is defined as a data type using struct.
 };
 
-void DrawCodePanel(){
-    DrawLine(345, 0, 345, Screen_height, WHITE);
-    DrawText("Code Panel", 20, 140, 30, GREEN);
-    DrawText("Sorting Algorithm: Bubble Sort", 20, 200, 20, WHITE);
-    DrawText("Time Complexity: O(n^2)", 20, 230, 20, WHITE);
-    DrawText("Space Complexity: O(1)", 20, 260, 20, WHITE);
+void DrawInfo(){
+    DrawLine(345, 0, 345, 780 , WHITE);
+    DrawText("Sorting Algorithm: Bubble Sort", 20, 300, 20, WHITE);
+    DrawText("Time Complexity: O(n^2)", 20, 330, 20, WHITE);
+    DrawText("Space Complexity: O(1)", 20, 360, 20, WHITE);
 }
 
+
+void DrawControlPanel(int currentline){
+    DrawLine(775, 0, 775, 780, WHITE);
+    DrawText("Code Panel", 800, 250, 30, GREEN);
+    DrawText("for (int i = 0;i<arr.size()-1;i++){", 800, 300, 20,currentline == 1 ? GREEN : WHITE);
+    DrawText("   for (int j = 0;j<arr.size()-i-1;j++){", 800, 330, 20, currentline == 2 ? GREEN : WHITE);
+    DrawText("      if (arr[j] > arr[j+1]){", 800, 360, 20, currentline == 3 ? GREEN : WHITE);
+    DrawText("         swap(arr[j],arr[j+1])}", 800, 390, 20, currentline == 4 ? GREEN : WHITE);
+    DrawText("   }", 800, 420, 20, currentline == 5 ? GREEN : WHITE);
+    DrawText("}", 800, 450, 20, currentline == 6 ? GREEN : WHITE);
+}
 
 class BarVisualizer{
     GraphConfig config;
@@ -100,6 +110,7 @@ int main(){
     float timer = 0.0f;
     float delay = 0.75f;
     bool sorting = true;
+    int currentline = 1;
     int num,temp;
     GraphConfig settings;
     BarVisualizer visualizer(settings);
@@ -138,8 +149,11 @@ int main(){
     while(!WindowShouldClose()){
         timer += GetFrameTime();
         if(timer >= delay && sorting){
+            currentline = 2;
             if(j<arr.size()-1){
+                currentline = 3;
                 if(arr[j] > arr[j+1]){
+                    currentline = 4;
                     temp = arr[j];
                     arr[j] = arr[j+1];
                     arr[j+1] = temp;
@@ -147,6 +161,7 @@ int main(){
                 j++;
             }
             else{
+                currentline = 1;
                 j=0;
                 i++;
             }
@@ -160,7 +175,9 @@ int main(){
     //Drawing//
     BeginDrawing();
     ClearBackground(BLACK);
-    DrawCodePanel();
+    DrawInfo();
+    DrawLine(0, 780, Screen_width, 780, WHITE);
+    DrawControlPanel(currentline);
     visualizer.DrawBar(arr, Xcoord);
     DrawText("AlgoVision", 500, 20, 30, WHITE);
     if (!sorting) {
