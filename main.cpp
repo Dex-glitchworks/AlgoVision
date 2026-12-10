@@ -3,6 +3,13 @@
 #include"raylib.h"
 #include<string>
 
+
+enum status{
+    welcome,
+    choose,
+    sort,
+};  
+
 using namespace std;
 int currentline;
 int j =0;
@@ -103,6 +110,11 @@ class BarVisualizer{
     }
 };
 
+void welcomeScreen(){
+    DrawText("Welcome to AlgoVision", 400, 300, 30, WHITE);
+    DrawText("Press Enter to continue", 400, 350, 20, WHITE);
+}
+
 int main(){
     int i = 0;
     float time = GetFrameTime();
@@ -112,6 +124,7 @@ int main(){
     bool sorting = true;
     int currentline = 1;
     int num,temp;
+    status currentStatus = welcome;
     GraphConfig settings;
     BarVisualizer visualizer(settings);
     vector<int>arr;
@@ -143,47 +156,66 @@ int main(){
             }
         }
     }
+    
     InitWindow(Screen_width,Screen_height,"Data_Visualizer");
     SetTargetFPS(60);
 
     while(!WindowShouldClose()){
         timer += GetFrameTime();
-        if(timer >= delay && sorting){
-            currentline = 2;
-            if(j<arr.size()-1){
-                currentline = 3;
-                if(arr[j] > arr[j+1]){
-                    currentline = 4;
-                    temp = arr[j];
-                    arr[j] = arr[j+1];
-                    arr[j+1] = temp;
+
+        BeginDrawing();
+        ClearBackground(BLACK);
+
+        if(currentStatus == welcome){
+            welcomeScreen();
+            if(IsKeyPressed(KEY_ENTER)){
+                currentStatus = choose;
+            }
+        }   
+        else if(currentStatus == choose){
+            DrawText("Choose the sorting algorithm", 400, 300, 30, WHITE);
+            DrawText("Press B for Bubble Sort", 400, 350, 20, WHITE);
+            DrawText("Press S for Selection Sort", 400, 380, 20, WHITE);
+            DrawText("Press I for Insertion Sort", 400, 410, 20, WHITE);
+            if(IsKeyPressed(KEY_B)){
+                currentStatus = sort;
+            }
+        }
+        else if(currentStatus == sort){
+            if(timer >= delay && sorting){
+                currentline = 2;
+                if(j<arr.size()-1){
+                    currentline = 3;
+                    if(arr[j] > arr[j+1]){
+                        currentline = 4;
+                        temp = arr[j];
+                        arr[j] = arr[j+1];
+                        arr[j+1] = temp;
+                    }
+                    j++;
                 }
-                j++;
+                else{
+                    currentline = 1;
+                    j=0;
+                    i++;
+                }
+                if(i >= arr.size()-1){
+                    sorting = false;
+                }
+                timer = 0.0f;
             }
-            else{
-                currentline = 1;
-                j=0;
-                i++;
+
+            DrawInfo();
+            DrawLine(0, 780, Screen_width, 780, WHITE);
+            DrawControlPanel(currentline);
+            visualizer.DrawBar(arr, Xcoord);
+            DrawText("AlgoVision", 500, 20, 30, WHITE);
+            if (!sorting) {
+                DrawText("Sorting Complete!", 450, 100, 30, GREEN);
             }
-            if(i >= arr.size()-1){
-                sorting = false;
-            }
-            timer = 0.0f;
         }
 
-
-    //Drawing//
-    BeginDrawing();
-    ClearBackground(BLACK);
-    DrawInfo();
-    DrawLine(0, 780, Screen_width, 780, WHITE);
-    DrawControlPanel(currentline);
-    visualizer.DrawBar(arr, Xcoord);
-    DrawText("AlgoVision", 500, 20, 30, WHITE);
-    if (!sorting) {
-        DrawText("Sorting Complete!", 450, 100, 30, GREEN);
-    }
-    EndDrawing();
+        EndDrawing();
     }
     CloseWindow();
     return 0;
